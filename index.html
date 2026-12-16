@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>轻传 · 个人传输助手</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--blue:#2463ed;--ink:#16233d;--muted:#677690;--line:#e6eaf2;--pale:#e8f0ff;--shadow:0 3px 12px #192b5205,0 1px 2px #18274604}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fc;color:var(--ink);font:14px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+button,a,input,textarea,select{font:inherit;color:inherit}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;text-decoration:none;cursor:pointer;padding:0;white-space:nowrap;border-radius:9px;transition:background .16s,color .16s,box-shadow .16s}
+button:hover,a:hover{color:var(--blue);background:#f0f5ff}
+:focus-visible{outline:3px solid #76aaff;outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.wrap{margin:auto;width:min(1080px,calc(100% - 96px))}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap{height:74px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:1px;font-weight:750;color:#101d36}
+.brand svg{width:39px;height:39px}
+nav{display:flex;align-self:stretch;gap:42px}
+nav button{position:relative;font-size:16px;font-weight:550;border-radius:0;color:#596780;padding:0 5px}
+nav button:hover,nav [aria-pressed=true]{background:none;color:var(--blue)}
+nav [aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--blue);border-radius:4px 4px 0 0}
+.account{display:flex;align-items:center;justify-self:end;gap:18px}
+.box{background:white;border:1px solid #dfe5ef;box-shadow:var(--shadow);padding:0 16px;height:39px;color:#36445e;font-weight:500}
+.primary{background:var(--blue);color:white;box-shadow:0 4px 9px #2463ed24;border:0}
+.primary:hover{background:#1552d8;color:white;box-shadow:0 5px 14px #2463ed36}
+main.wrap{padding:30px 0 40px}
+.hero{isolation:isolate;position:relative;overflow:hidden;border-radius:20px;background:#eaf3ff;padding:33px 40px 35px;box-shadow:inset 0 0 0 1px #bad7fe55}
+.scene{position:absolute;z-index:-1;inset:0 0 0 auto;height:100%;width:auto}
+h1{font-size:28px;font-weight:700;letter-spacing:.5px;color:#122448}
+.hint{margin:8px 0 25px;color:#54698a;font-size:15px;line-height:24px}
+kbd{display:inline-block;font:500 13px/21px "Segoe UI",sans-serif;border-radius:5px;padding:0 6px;border:1px solid #c9d8f1;background:#ffffffb8;color:#4b6385;box-shadow:0 1px 1px #93abd32e}
+.actions{display:flex;gap:14px}
+.actions button{height:44px;font-size:15px;font-weight:550;padding:0 23px;gap:9px;border-radius:10px}
+.actions .ico{width:20px;height:20px}
+.actions .box:not(.primary){border-color:#cfddf2;color:#294162}
+.hero.drag:after{content:"松开即可添加文件";position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:var(--blue);background:#eff7fff5;border:2px dashed currentColor;border-radius:inherit}
+.tools,.filters,.find,.search,.meta,.life,.rowops{display:flex;align-items:center}
+.tools{justify-content:space-between;gap:14px;margin:28px 0 16px}
+.filters{gap:6px}
+.filters button{height:39px;font-weight:500;font-size:15px;color:#586781;padding:0 15px;gap:7px}
+.filters [aria-pressed=true]{background:#e5eeff;color:#205fe6;font-weight:600}
+.filters .ico{width:17px;height:17px}
+.find{gap:12px}
+.search{width:265px;border:1px solid #dfe5ef;background:white;height:40px;padding:0 12px;gap:10px;border-radius:10px;color:#8491a7;box-shadow:var(--shadow)}
+.search:focus-within{border-color:#85adff;box-shadow:0 0 0 3px #e1ebff}
+.search input{border:none;outline:none;width:100%;min-width:0;padding:0;color:var(--ink);background:none}
+.search input::placeholder{color:#8895ab}
+.search kbd{border-color:var(--line);width:21px;text-align:center;color:#8b98ac;background:#fafbfd}
+#refresh{width:40px;height:40px;padding:0;color:#53627b}
+#refresh .ico{width:17px;height:17px}
+.records{border:1px solid #e3e8f1;border-radius:16px;background:white;box-shadow:var(--shadow);overflow:hidden}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 17% 18% 158px;align-items:center;gap:14px}
+.head{height:48px;padding:0 26px;background:#fbfcfe;color:var(--muted);border-bottom:1px solid var(--line);font-size:13px;font-weight:500}
+.head button{justify-self:start;gap:4px}
+.head .ico{width:15px;height:15px}
+.head span:last-child{padding-left:10px}
+.item{margin:0 26px;min-height:79px}
+.item+.item{border-top:1px solid #edf0f5}
+.entry{display:flex;justify-content:start;gap:16px;text-align:left;min-width:0;white-space:normal}
+.entry:hover{background:transparent}
+.details{min-width:0}
+.name,.secondary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name{font-size:15px;font-weight:550;line-height:1.55}
+.secondary{color:#7b889f;font-size:13px;margin-top:3px}
+.thumb{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.thumb svg,.thumb img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+.sent,.life{color:#586881;font-variant-numeric:tabular-nums}
+.life{gap:7px}
+.life .ico{width:16px;height:16px}
+.life.keep{color:#2566dd}
+.life.urgent{color:#c96718}
+.rowops{justify-content:flex-start;gap:2px}
+.rowops .more{margin-left:auto}
+.rowops .address{padding:0;width:36px;color:#526887}
+.thumb.movie{background:linear-gradient(150deg,#ffce90,#fa795e);color:white;border-radius:10px}
+.thumb.photo{color:#0c9180;background:#dbf6f2;border-radius:10px}
+.thumb.photo .ico,.thumb.movie .ico{width:26px;height:26px}
+.rowops>*{height:36px;padding:0 10px;color:#40516e;font-weight:500;gap:7px}
+.rowops .more{padding:0 7px;color:#67748c}
+.more .ico{width:21px;height:21px}
+.empty{text-align:center;padding:64px 14px;color:var(--muted)}
+.empty .ico{width:36px;height:36px;display:block;margin:0 auto 14px;color:#8499bd}
+footer{color:#7b889d;text-align:center;font-size:13px;padding-top:20px}
+#space{font-size:12px;color:var(--muted)}
+meter{display:block;width:130px;height:10px;accent-color:var(--blue)}
+meter::-webkit-meter-bar{background:#e5edfb;border:none}
+meter::-webkit-meter-optimum-value{background:var(--blue);border-radius:5px}
+dialog{border:0;color:var(--ink);width:min(440px,calc(100% - 32px));border-radius:21px;padding:30px;box-shadow:0 20px 90px #1026532e;overflow-wrap:anywhere}
+dialog::backdrop{background:#15274655;backdrop-filter:blur(5px)}
+.close{position:absolute;top:13px;right:13px;width:34px;height:34px;color:var(--muted)}
+h2{font-size:20px;margin:0 24px 20px 0}
+dialog p{color:var(--muted)}
+#auth{width:min(370px,calc(100% - 32px));text-align:center;padding:34px 30px 29px}
+#auth h2{margin:14px 0 7px;font-size:22px}
+.emblem{display:grid;place-items:center;width:58px;height:58px;margin:auto;border-radius:18px;background:linear-gradient(#eaf4ff,#d6e7ff);color:var(--blue)}
+.emblem .ico{width:27px;height:27px}
+#pin,textarea,select{border-radius:10px;border:1px solid #dce3ee;background:#fafbfd;padding:12px;width:100%;font-size:16px}
+#pin{display:block;margin:21px 0 8px;font:24px/28px sans-serif;letter-spacing:12px;padding-left:24px;text-align:center}
+#auth small{color:#75849c;font-size:13px}
+#auth [role=alert],.danger{color:#d63840}
+.wide{width:100%;height:44px;margin-top:21px}
+#panel textarea{resize:vertical;min-height:140px;display:block;line-height:1.7}
+.options{display:flex;gap:14px;margin-top:18px}
+.options label{flex:1;color:var(--muted);font-size:13px}
+select{background:white;font-size:14px;color:var(--ink);padding:10px 6px;margin-top:5px}
+.option{width:100%;height:44px;justify-content:start;padding:0 10px;gap:13px}
+.file-actions{display:flex;gap:12px;margin:20px 0 10px}
+.file-actions>*{flex:1;padding:0 5px;height:44px;font-size:14px}
+#panel:has(video){width:min(780px,96vw);padding:24px}
+#panel video{display:block;background:#131c2b;width:100%;max-height:56dvh;aspect-ratio:16/9;border-radius:12px;margin-bottom:14px}
+#panel small{color:var(--muted)}
+#reader{width:min(880px,96vw);height:min(860px,90dvh);max-height:none;max-width:none;padding:0;overflow:hidden}
+#reader[open]{display:flex;flex-direction:column}
+body:has(#reader[open]){overflow:hidden}
+.bar,.guide{display:flex;align-items:center;gap:14px;padding:19px 28px;border-bottom:1px solid var(--line)}
+.bar h2{margin:0;font-size:18px}
+.bar .emblem{height:43px;width:43px;margin:0;border-radius:12px}
+.bar .emblem .ico{width:23px;height:23px}
+#info{font-size:13px;color:var(--muted);margin-top:2px}
+#all{margin-left:auto}
+.bar .close{position:static}
+.guide{background:#f9fbff;color:#586984;border:0;border-top:1px solid var(--line);padding-block:15px;gap:8px;font-size:13px}
+.guide .ico{color:var(--blue);width:16px}
+#paper{--rule:36px;--margin:60px;flex:1;overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(to right,transparent var(--margin),#e8c4bc var(--margin),#e8c4bc calc(var(--margin) + 1px),transparent calc(var(--margin) + 1px)),
+    radial-gradient(circle at 26px 32px,#c4d1df 0 4px,#edf2f8 5px,transparent 7px) 0 0/50px 72px repeat-y,
+    repeating-linear-gradient(#fffefa 0 calc(var(--rule) - 1px),#dce6ef calc(var(--rule) - 1px) var(--rule));
+  background-attachment:local;padding:var(--rule) 44px 54px calc(var(--margin) + 22px);white-space:pre-wrap;overflow-wrap:anywhere;
+  color:#263755;letter-spacing:.4px;font-size:17px;line-height:var(--rule);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#paper span{cursor:pointer;border-radius:4px;padding-block:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(hover:hover){#paper span:hover{background:#e6f0ff}}
+#paper span.selected{background:#ffe39a;color:#342904;box-shadow:0 1px #e7b741}
+#reader .guide.copied{color:#126849;background:#effaf5}
+#panel img{display:block;max-width:100%;max-height:46vh;margin:0 auto 14px;border-radius:10px}
+#notice{position:fixed;z-index:4;bottom:32px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;background:#1b2c4a;color:white;box-shadow:0 8px 24px #15264a22;white-space:nowrap}
+#notice:empty{display:none}
+#panelError:not(:empty),#summary{margin-top:10px}
+button:disabled{opacity:.6;cursor:wait}
+progress{width:100%;accent-color:var(--blue)}
+.mobile{display:none}
+@media(min-width:1180px){.scene{width:100%;height:auto;top:50%;transform:translateY(-50%)}}
+@media(max-width:1120px){
+ .wrap{width:calc(100% - 64px)}
+ .scene{right:-62px}
+ .hero{padding-left:32px}
+ .grid{grid-template-columns:minmax(0,1fr) 16% 17% 155px}
+ .filters button{padding:0 12px}
+}
+@media(max-width:960px){
+ .scene{right:-85px;mask-image:linear-gradient(90deg,transparent 38%,black 64%)}
+ .wrap{width:calc(100% - 44px)}
+ .filters{gap:2px}
+ .search{width:215px}
+ #space{display:none}
+ .item{margin:0 18px}
+ .head{padding:0 18px}
+ .entry{gap:12px}
+ .grid{gap:8px;grid-template-columns:minmax(0,1fr) 15% 17% 152px}
+}
+@media(max-width:790px){
+ .desktop,.head,.rowops span{display:none}
+ .mobile{display:inline}
+ .wrap{width:calc(100% - 32px)}
+ .grid.item{grid-template-columns:1fr auto;grid-template-rows:auto auto;padding:15px 0;gap:4px 0;margin:0 15px}
+ .entry{grid-area:1/1/2/2}
+ .thumb{width:38px;height:38px;margin-bottom:-21px}
+ .rowops{grid-area:1/2/3/3;gap:0}
+ .rowops>*{width:40px;height:44px;padding:0;gap:0}
+ .rowops .more{width:36px}
+ .rowops .ico{width:19px;height:19px}
+ .secondary{display:none}
+ .sent,.life{font-size:12px;color:#758298}
+ .sent{grid-area:2/1/3/2;padding-left:50px}
+ .life{grid-area:2/1/3/2;margin-left:133px;gap:4px}
+ .life .ico{width:13px;height:13px}
+ .name{font-size:14px}
+ .tools{flex-direction:column-reverse;align-items:stretch;margin:17px 0 12px;gap:13px}
+ .filters{justify-content:space-between;gap:2px}
+ .filters button{padding:0 11px;gap:5px;font-size:14px;height:36px}
+ .filters .ico{width:15px;height:15px}
+ .search{width:auto;flex:1;min-width:0;height:42px}
+ .search input{font-size:16px}
+ .search input::placeholder{font-size:14px}
+ #refresh{height:42px;width:42px}
+ .hero{padding:25px}
+ .hint{font-size:14px;margin:4px 0 20px}
+ h1{font-size:24px}
+ nav{gap:20px}
+ .brand{font-size:20px;gap:7px}
+ .brand svg{width:33px;height:33px}
+ .scene{width:914px;top:0;height:auto;right:-70px;mask-image:linear-gradient(90deg,transparent 32%,black 69%)}
+ .hero{background:linear-gradient(90deg,#eaf3ff,#e0efff 40%,#a3cfff)}
+}
+@media(max-width:600px){
+ header .wrap{height:auto;grid-template-columns:1fr auto;grid-template-rows:58px 43px}
+ nav{grid-area:2/1/3/3;justify-content:space-around;gap:0}
+ nav button{font-size:15px;gap:7px}
+ nav .ico{width:17px;height:17px}
+ #access{font-size:13px;gap:6px;padding:0 12px;height:34px}
+ #access .ico{width:16px;height:16px}
+ #space{display:block;font-size:10px}
+ meter{width:100%}
+ .account{gap:8px}
+ main.wrap{padding-top:16px}
+ .hero{padding:19px 20px 21px;border-radius:15px}
+ .hero h1{font-size:22px}
+ .hint{margin:2px 0 18px;font-size:13px}
+ .actions{gap:10px}
+ .actions button{height:40px;font-size:14px;padding:0 15px;gap:6px}
+ .actions .ico{width:18px;height:18px}
+ .scene{width:min(166%,760px);right:-11%;top:0;bottom:auto;mask-image:linear-gradient(0deg,transparent,#000 23%),linear-gradient(90deg,transparent 36%,black 66%);mask-composite:intersect}
+ .scene path[stroke="url(#flight)"]{display:none}
+ .records{border-radius:13px}
+ .search kbd{display:none}
+ .item+.item{border-color:var(--line)}
+ .life{margin-left:125px}
+}
+@media(max-width:390px){
+ .filters button{padding:0 8px}
+ .item.grid{margin:0 11px}
+ .entry{gap:8px}
+ .sent{padding-left:46px}
+ .life{margin-left:119px}
+}
+@media(max-width:374px){.life .ico{display:none}}
+@media(max-width:355px){
+ .filters button{padding:0 7px;font-size:13px}
+ .filters .ico{display:none}
+ .hero{padding-left:14px}
+ .hint{font-size:12px}
+ .item.grid{margin:0 8px}
+ .thumb{width:33px;height:33px}
+ .sent{padding-left:41px}
+ .rowops>*,.rowops .more,.rowops .address{width:30px}
+ .life{margin-left:106px}
+ .account #space{display:none}
+}
+@media(max-width:650px){
+ #reader{width:100vw;height:100dvh;border-radius:0}
+ .bar{gap:9px;padding:15px 12px}
+ .bar .emblem{display:none}
+ .bar h2{font-size:16px}
+ #info{font-size:11px}
+ .bar #all{font-size:13px;padding:0 10px;gap:5px}
+ #paper{--margin:17px;padding-inline:30px 15px;font-size:16px;background-size:auto,0 0,auto}
+ .guide{padding:15px 14px calc(15px + env(safe-area-inset-bottom));font-size:12px}
+ #panel:has(video){padding:18px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<!-- ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+<symbol id="iImage" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5-11 11"/></symbol>
+<symbol id="iLink2" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol>
+<symbol id="iCirclePlay" viewBox="0 0 24 24"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/><circle cx="12" cy="12" r="10"/></symbol>
+<symbol id="iMousePointerClick" viewBox="0 0 24 24"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></symbol>
+<symbol id="iGlobe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+<symbol id="iLockKeyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol>
+<symbol id="iKeyRound" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="iCloudUpload" viewBox="0 0 24 24"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></symbol>
+<symbol id="iSquarePen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol>
+<symbol id="iLayoutGrid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="iFile" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></symbol>
+<symbol id="iType" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></symbol>
+<symbol id="iBookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="iSearch" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="iRefreshCw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="iArrowDown" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+<symbol id="iArrowUp" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+<symbol id="iX" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="iClock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="iDownload" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="iCopy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="iEllipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="iTrash2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="iLock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="iLockOpen" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+<symbol id="iFileText" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="iCheck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="iCloudOff" viewBox="0 0 24 24"><path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"/><path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"/><path d="m2 2 20 20"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <defs><linearGradient id="brand" x2=".78" y2="1"><stop stop-color="#5fcaff"/><stop offset=".54" stop-color="#307bff"/><stop offset="1" stop-color="#184bea"/></linearGradient></defs>
+        <path d="M13 24 42 4 17 39Z" fill="#1749db"/>
+        <path d="M3 14 39 3Q44 1 42 7L31 38Q30 42 27 39L17 29 37 8 12.5 24 2 18Q-1 16 3 14" fill="url(#brand)"/>
+        <path d="M17 29 17 39 23 34.5Z" fill="#82bcff"/>
+      </svg>轻传
+    </div>
+    <nav aria-label="切换空间">
+      <button id="pub" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#iGlobe"/></svg>公开空间</button>
+      <button id="priv" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#iLockKeyhole"/></svg>隐私空间</button>
+    </nav>
+    <div class="account">
+      <div id="space" hidden><span></span><meter min="0" aria-label="存储空间使用量"></meter></div>
+      <button class="box" id="access"><svg class="ico" aria-hidden="true"><use href="#iKeyRound"/></svg>解锁隐私空间</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-label="发送文件或文本">
+    <svg class="scene" aria-hidden="true" viewBox="0 0 1080 212" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x1=".1" y1=".65" x2="1" y2=".22"><stop stop-color="#eaf3ff"/><stop offset=".33" stop-color="#e5f1ff"/><stop offset=".73" stop-color="#c4e1ff"/><stop offset="1" stop-color="#a2cfff"/></linearGradient>
+        <linearGradient id="fog" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".15"/></linearGradient>
+        <linearGradient id="haze"><stop offset=".24" stop-color="#eaf3ff"/><stop offset=".68" stop-color="#eaf3ff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="ridge" x2=".87" y2=".55"><stop stop-color="#adcfff"/><stop offset="1" stop-color="#73acff"/></linearGradient>
+        <linearGradient id="flight"><stop stop-color="#75aaff" stop-opacity="0"/><stop offset=".42" stop-color="#68a0ff"/><stop offset="1" stop-color="#397ef6"/></linearGradient>
+        <linearGradient id="wing" x1=".55" y1="0" x2=".66" y2="1"><stop stop-color="#91c9ff"/><stop offset=".48" stop-color="#4795ff"/><stop offset="1" stop-color="#1c5bf5"/></linearGradient>
+        <linearGradient id="fold" x1="0" y1="0" x2=".16" y2="1"><stop stop-color="#1673ec"/><stop offset=".76" stop-color="#124fe1"/><stop offset="1" stop-color="#427fff"/></linearGradient>
+        <linearGradient id="planePaper" x2=".24" y2="1"><stop stop-color="#b5deff"/><stop offset=".74" stop-color="#fff"/><stop offset="1" stop-color="#e1f1ff"/></linearGradient>
+        <filter id="float" width="150%" height="160%" x="-25%" y="-20%"><feDropShadow dx="0" dy="13" stdDeviation="10" flood-color="#2874e6" flood-opacity=".22"/></filter>
+        <path id="star" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10Z" fill="white"/>
+      </defs>
+      <path fill="url(#sky)" d="M0 0H1080V212H0Z"/>
+      <g fill="url(#fog)">
+        <path opacity=".76" d="M916 106Q932 85 960 89C963 73 983 68 995 75C1008 40 1050 34 1073 57L1080 50V116Z"/>
+        <path opacity=".7" d="M476 148Q494 131 518 135C525 118 540 113 555 118C570 86 616 84 632 116Q658 113 670 138Q708 131 732 155Z"/>
+        <path opacity=".48" d="M648 58Q658 49 670 52Q681 28 705 44Q719 42 729 56Z"/>
+        <path d="M339 189Q352 162 386 164Q400 112 464 135Q490 80 533 134Q558 124 583 153Q611 145 639 178L700 212H339Z"/>
+      </g>
+      <path d="M377 212Q508 121 605 154T772 169Q827 150 907 153Q969 157 1080 89V212Z" fill="#b0d5ff" opacity=".8"/>
+      <path d="M448 212Q524 185 571 183C666 180 722 101 806 149S918 186 1080 132V212Z" fill="url(#fog)" opacity=".78"/>
+      <path d="M545 212C661 174 685 137 793 176S951 131 1080 122V212Z" fill="url(#ridge)" opacity=".42"/>
+      <path d="M556 212Q635 153 778 195Q875 223 992 155Q1035 129 1080 129V212Z" fill="url(#fog)" opacity=".71"/>
+      <path d="M735 212C821 167 892 163 949 176Q1006 188 1080 147V212Z" fill="url(#ridge)" opacity=".54"/>
+      <path d="M872 212C945 199 1010 124 1080 134V212Z" fill="url(#ridge)" opacity=".52"/>
+      <path d="M964 212Q992 206 1010 190Q1049 153 1080 163V212Z" fill="url(#fog)" opacity=".85"/>
+      <path fill="url(#haze)" d="M0 0H1080V212H0Z"/>
+      <path d="M386 160C479 121 576 207 644 152C699 107 622 77 608 114C590 170 702 169 788 112" fill="none" stroke="url(#flight)" stroke-linecap="round" stroke-dasharray="6 7" stroke-width="2"/>
+      <g filter="url(#float)" stroke-linejoin="round">
+        <path d="M731 86 937 30 797 110Z" stroke="#f2faff" stroke-width="3" fill="url(#planePaper)"/>
+        <path d="M797 109 937 30 790 155Z" fill="url(#fold)" stroke="url(#fold)" stroke-width="2"/>
+        <path d="M790 155 822 116 845 124Z" fill="#164cc8" stroke="#164cc8" stroke-width="2"/>
+        <path d="M811 117 937 30 868 167Z" fill="url(#wing)" stroke="url(#wing)" stroke-width="3"/>
+        <path d="M811 117 937 30 815 120Z" fill="#c8e7ff"/>
+        <path d="M790 155 811 117 937 30Z" fill="#c8e7ff"/>
+      </g>
+      <use href="#star" x="714" y="115"/><use href="#star" x="968" y="119"/><use href="#star" x="567" y="47"/>
+      <g fill="white"><circle cx="985" cy="35" r="3"/><circle cx="750" cy="38" r="2"/><circle cx="926" cy="148" r="2.5"/><circle cx="652" cy="81" r="2.5"/></g>
+    </svg>
+    <h1>快速发送</h1>
+    <p class="hint"><span class="desktop">拖拽文件到这里，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴文本或截图</span><span class="mobile">支持文件、图片和文本</span></p>
+    <div class="actions">
+      <button class="box primary" id="upload"><svg class="ico" aria-hidden="true"><use href="#iCloudUpload"/></svg>上传文件</button>
+      <input type="file" id="picker" hidden>
+      <button class="box" id="write"><svg class="ico" aria-hidden="true"><use href="#iSquarePen"/></svg>写文本</button>
+    </div>
+  </section>
+  <section class="tools" aria-label="筛选和搜索">
+    <div class="filters">
+      <button aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#iLayoutGrid"/></svg>全部</button>
+      <button aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#iFile"/></svg>文件</button>
+      <button aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#iType"/></svg>文本</button>
+      <button aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#iBookmark"/></svg>长期保存</button>
+    </div>
+    <div class="find">
+      <label class="search"><svg class="ico" aria-hidden="true"><use href="#iSearch"/></svg><input id="query" type="search" aria-label="搜索文件名或文本" placeholder="搜索文件名或文本"><kbd class="desktop">/</kbd></label>
+      <button class="box" id="refresh" aria-label="刷新列表" title="刷新列表"><svg class="ico" aria-hidden="true"><use href="#iRefreshCw"/></svg></button>
+    </div>
+  </section>
+  <section class="records" aria-label="传输记录">
+    <div class="head grid"><span>内容</span><button id="sort">发送时间<svg class="ico" aria-hidden="true"><use href="#iArrowDown"/></svg></button><span>保存期限</span><span>操作</span></div>
+    <div id="list"></div>
+  </section>
+  <footer><button id="moreRows" class="box" hidden>加载更多</button><p id="summary"></p></footer>
+</main>
+<dialog id="auth" aria-labelledby="pinTitle">
+  <button class="close" aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="#iX"/></svg></button>
+  <span class="emblem"><svg class="ico" aria-hidden="true"><use href="#iLockKeyhole"/></svg></span>
+  <h2 id="pinTitle">输入 PIN 码</h2><p>解锁隐私空间</p>
+  <form id="verify">
+    <input id="pin" type="password" aria-label="4 位或 6 位数字 PIN 码" inputmode="numeric" maxlength="6" autocomplete="off" autofocus required>
+    <small>使用 4 位或 6 位数字</small>
+    <p id="error" role="alert"></p>
+    <button class="primary wide">解锁</button>
+  </form>
+</dialog>
+<dialog id="panel" aria-labelledby="title">
+  <button class="close" aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="#iX"/></svg></button>
+  <h2 id="title"></h2>
+  <div id="content"></div><p id="panelError" class="danger" role="alert"></p>
+</dialog>
+<dialog id="reader" aria-labelledby="noteTitle">
+  <div class="bar">
+    <span class="emblem"><svg class="ico"><use href="#iFileText"/></svg></span>
+    <div><h2 id="noteTitle">文本笔记</h2><div id="info"></div></div>
+    <button id="all" class="box primary"><svg class="ico"><use href="#iCopy"/></svg>复制全文</button>
+    <button class="close" aria-label="关闭笔记"><svg class="ico"><use href="#iX"/></svg></button>
+  </div>
+  <article id="paper" aria-label="笔记正文"></article>
+  <div role="status" class="guide"></div>
+</dialog>
+<div role="status" id="notice"></div>
+<script>
+const $ = selector => document.querySelector(selector)
+const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i${name}"/></svg>`
+let setup = false, revision = 0, sessionTimer, refreshTimer, upload
+function request(url, method='GET', body, progress){
+  return new Promise(resolve => {
+    const xhr = new XMLHttpRequest()
+    xhr.open(method,url)
+    xhr.setRequestHeader('X-Qingchuan','1')
+    if(progress){
+      upload = xhr
+      xhr.upload.onprogress = e => {progress.value = e.loaded/e.total}
+    } else if(body) xhr.setRequestHeader('Content-Type','application/json')
+    xhr.onloadend = () => {
+      if(progress) upload = null
+      if(xhr.status >= 200 && xhr.status < 300){
+        resolve(xhr.responseText ? JSON.parse(xhr.responseText) : true)
+        return
+      }
+      if(xhr.status===401 && url!='/api/session') lockView()
+      const message = xhr.responseText.trim() || '连接失败，请检查服务后重试'
+      if(auth.open) $('#error').textContent = message
+      else if(panel.open) $('#panelError').textContent = message
+      else notify(message)
+      resolve(undefined)
+    }
+    xhr.send(progress ? body : JSON.stringify(body))
+  })
+}
+function sizeOf(bytes){
+  const unit = bytes < 1024 ? 0 : Math.min(3,Math.floor(Math.log2(bytes)/10))
+  return Number((bytes/1024**unit).toFixed(2))+' '+['B','KB','MB','GB'][unit]
+}
+function lockView(){
+  unlocked = false
+  clearTimeout(sessionTimer)
+  $('#reader').close()
+  panel.close()
+  openSpace(false)
+}
+async function fetchNote(item){
+  const text = await request('/api/items/'+item.id)
+  if(text !== undefined) return {...item,name:text}
+}
+const list = $('#list'), query = $('#query'), filters = [...document.querySelectorAll('.filters button')]
+const auth = $('#auth'), pin = $('#pin'), panel = $('#panel'), content = $('#content')
+let unlocked = false, privateSpace = false, category = 0, reversed = false, noticeTimer
+function notify(message){
+  clearTimeout(noticeTimer)
+  $('#notice').textContent = message
+  noticeTimer = setTimeout(() => $('#notice').textContent = '',2000)
+}
+function thumbnail(item){
+  if(item.video) return icon('CirclePlay')
+  if(item.image) return icon('Image')
+  const ext = item.file ? item.name.split('.').at(-1).toUpperCase() : 'Aa'
+  const [color, label] = ({PDF:['#f35e5a','PDF'], Aa:['#8263ec','Aa'], ZIP:['#f9a12f','ZIP'], CSV:['#27ae82','CSV']})[ext] || ['#4f8ff4','FILE']
+  return `<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="${color}" d="M10 1h16l12 12v25q0 5-5 5H10q-5 0-5-5V6q0-5 5-5"/><path d="M26 1v8q0 4 4 4h8Z" fill="white" opacity=".52"/><path d="M27 12l11 10v-9h-8Z" fill="black" opacity=".07"/><text x="21.5" y="32" font-family="Arial" text-anchor="middle" font-weight="bold" fill="white" font-size="${item.file ? 12 : 18}">${label}</text></svg>`
+}
+async function copyValue(value, message){
+  try {
+    if(window.isSecureContext) await navigator.clipboard.writeText(value)
+    else {
+      const field = document.createElement('textarea')
+      field.value = value
+      field.readOnly = true
+      field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none'
+      const focus = document.activeElement
+      const parent = $('dialog[open]') || document.body
+      parent.append(field)
+      field.select()
+      const copied = document.execCommand('copy')
+      field.remove()
+      focus.focus({preventScroll:true})
+      if(!copied) message = '复制失败，请检查浏览器权限'
+    }
+  } catch {
+    message = '无法复制，请允许浏览器写入剪贴板'
+  }
+  if($('#reader').open){
+    $('.guide').textContent = message
+    $('.guide').classList.toggle('copied',message.startsWith('已复制'))
+  } else if(panel.open) $('#addressInfo').textContent = message
+  else notify(message)
+}
+function readNote(item){
+  const paper = $('#paper'), guide = $('.guide')
+  const hint = matchMedia('(pointer:coarse)').matches ? '点按复制单句，长按后拖动复制多句' : '点击复制单句，拖选多句后松开即可复制'
+  $('#info').textContent = item.sent+'  ·  '+item.name.length+' 字  ·  '+(item.keep ? '长期保存' : item.ttl)
+  guide.classList.remove('copied')
+  guide.innerHTML = icon('MousePointerClick')+hint
+  paper.replaceChildren()
+  const parts = []
+  for(const {segment,index} of new Intl.Segmenter('zh-CN',{granularity:'sentence'}).segment(item.name)){
+    const body = segment.trimEnd()
+    if(body){
+      const span = document.createElement('span')
+      span.dataset.n = parts.length
+      span.textContent = body
+      parts.push({span,start:index,end:index+body.length})
+      paper.append(span)
+    }
+    paper.append(segment.slice(body.length))
+  }
+  $('#reader').showModal()
+  paper.scrollTop = 0
+  let first, last, hold, dragging
+  const select = n => {
+    last = n
+    parts.forEach((part,i) => part.span.classList.toggle('selected',i>=Math.min(first,n) && i<=Math.max(first,n)))
+    guide.classList.remove('copied')
+    guide.textContent = '已选 '+(Math.abs(first-n)+1)+' 句，松开复制'
+  }
+  paper.onpointerdown = e => {
+    if(e.button !== 0 || !e.target.matches('span')) return
+    first = last = Number(e.target.dataset.n)
+    paper.setPointerCapture(e.pointerId)
+    dragging = e.pointerType !== 'touch'
+    if(dragging) return select(first)
+    hold = setTimeout(() => { dragging = true; select(first) },350)
+  }
+  paper.ontouchmove = e => { if(dragging) e.preventDefault() }
+  paper.onpointermove = e => {
+    if(!dragging || !paper.hasPointerCapture(e.pointerId)) return
+    const target = document.elementFromPoint(e.clientX,e.clientY)
+    if(target?.matches('#paper span') && Number(target.dataset.n)!==last) select(Number(target.dataset.n))
+  }
+  paper.onpointercancel = () => { clearTimeout(hold); dragging = false }
+  paper.onpointerup = e => {
+    if(!paper.hasPointerCapture(e.pointerId)) return
+    clearTimeout(hold)
+    dragging = false
+    select(last)
+    const from = Math.min(first,last), to = Math.max(first,last)
+    copyValue(item.name.slice(parts[from].start,parts[to].end), '已复制 '+(to-from+1)+' 句')
+  }
+  $('#all').onclick = () => {
+    paper.querySelectorAll('.selected').forEach(span => span.classList.remove('selected'))
+    copyValue(item.name,'已复制全文')
+  }
+}
+function addressButton(item,full=false){
+  const button = document.createElement('button')
+  button.title = button.ariaLabel = '复制下载地址'
+  button.className = full ? 'box' : 'address'
+  button.innerHTML = icon('Link2')+(full ? '复制下载地址' : '')
+  button.onclick = () => copyValue(location.origin+item.file,'已复制免密下载地址')
+  return button
+}
+function retrieval(item){
+  if(item.file){
+    const link = document.createElement('a')
+    link.href = item.file
+    link.download = item.name
+    link.innerHTML = icon('Download')+'<span>下载</span>'
+    link.ariaLabel = '下载文件'
+    return link
+  }
+  const button = document.createElement('button')
+  button.ariaLabel = '复制全文'
+  button.innerHTML = icon('Copy')+'<span>复制</span>'
+  button.onclick = async () => {
+    const note = await fetchNote(item)
+    if(note) copyValue(note.name,'已复制全文')
+  }
+  return button
+}
+async function render(append=false){
+  const current = ++revision
+  const params = new URLSearchParams({private:privateSpace, type:['all','file','text','keep'][category],
+    q:query.value,order:reversed?'asc':'desc',offset:append?list.childElementCount:0})
+  if(!append) $('#moreRows').hidden = true
+  const data = await request('/api/items?'+params)
+  if(!data || current!==revision) return
+  setup = data.setup
+  unlocked = data.session>0
+  clearTimeout(sessionTimer)
+  if(!append) clearTimeout(refreshTimer)
+  if(unlocked){
+    sessionTimer = setTimeout(lockView,(data.session-data.now)*1000)
+    $('#space span').textContent = '已用 '+sizeOf(data.used)+' · 可用 '+sizeOf(data.free)
+    $('meter').max = data.used+data.free
+    $('meter').value = data.used
+  }
+  $('#pub').ariaPressed = !privateSpace
+  $('#priv').ariaPressed = privateSpace
+  $('#access').innerHTML = unlocked ? icon('Lock')+'锁定' : icon('KeyRound')+(setup?'设置 PIN':'解锁隐私空间')
+  $('#space').hidden = !unlocked
+  filters.forEach((button,i) => button.ariaPressed = category === i)
+  if(!append) list.replaceChildren()
+  for(const item of data.items){
+    item.private = privateSpace
+    item.keep = !item.expires
+    const left = item.expires - data.now
+    item.ttl = left>86400 ? '剩余 '+Math.ceil(left/86400)+' 天' : left>3600 ? '剩余 '+Math.ceil(left/3600)+' 小时' : '剩余 '+Math.max(1,Math.ceil(left/60))+' 分'
+    const sent = new Date(item.created*1000)
+    item.sent = sent.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})+' '+sent.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
+    if(item.token){
+      item.file = '/d/'+item.token
+      item.size = sizeOf(item.size)
+      item.image = /\.(png|jpe?g|gif|webp|avif)$/i.test(item.name)
+      item.video = /\.(mp4|webm|mov|m4v|ogv)$/i.test(item.name)
+    }else item.size = '文本 · '+item.size+' 字'
+    const row = document.createElement('article')
+    row.className = 'item grid'
+    row.innerHTML = `<button class="entry"><span class="thumb">${thumbnail(item)}</span><span class="details"><span class="name"></span><span class="secondary">${item.size}</span></span></button>
+      <span class="sent">${item.sent}</span>
+      <span class="life ${item.keep ? 'keep' : item.ttl.includes('小时') ? 'urgent' : ''}">${item.keep ? icon('Bookmark')+'长期保存' : icon('Clock')+item.ttl}</span>
+      <div class="rowops"><button class="more" aria-label="更多操作">${icon('Ellipsis')}</button></div>`
+    row.querySelector('.name').textContent = item.name.split('\n',1)[0] || '文本笔记'
+    if(!item.keep) row.querySelector('.life').title = new Date(item.expires*1000).toLocaleString('zh-CN')+' 到期'
+    if(item.image) row.querySelector('.thumb').classList.add('photo')
+    if(item.video) row.querySelector('.thumb').classList.add('movie')
+    if(item.file) row.querySelector('.rowops').prepend(addressButton(item))
+    row.querySelector('.rowops').prepend(retrieval(item))
+    row.querySelector('.entry').onclick = async () => {
+      if(!item.file){
+        const note = await fetchNote(item)
+        if(note) readNote(note)
+        return
+      }
+      show(item.name, `<p>${item.size} · ${item.sent}</p><div class="file-actions"></div>
+        <small id="addressInfo" role="status">持有下载地址即可免密下载，文件到期或删除后地址失效。</small>`)
+      if(item.image) content.insertAdjacentHTML('afterbegin',`<img src="/preview/${item.id}" alt="">`)
+      if(item.video) content.insertAdjacentHTML('afterbegin',`<video src="/preview/${item.id}" controls autoplay playsinline></video>`)
+      const action = retrieval(item)
+      action.className = 'primary'
+      $('.file-actions').append(action,addressButton(item,true))
+    }
+    row.querySelector('.more').onclick = () => manage(item)
+    list.append(row)
+  }
+  if(!data.total) list.innerHTML = '<div class="empty">'+icon('Search')+(query.value ? '没有找到匹配的内容' : '这里还没有内容')+'</div>'
+  $('#moreRows').hidden = list.childElementCount >= data.total
+  $('#summary').textContent = '共 '+data.total+' 条记录'
+  if(append) return
+  const next = Math.min(...data.items.filter(i=>i.expires).map(i=>i.expires))
+  if(Number.isFinite(next)) refreshTimer = setTimeout(()=>render(), (next-data.now)*1000)
+}
+function openSpace(isPrivate){
+  list.replaceChildren()
+  $('#summary').textContent = ''
+  privateSpace = isPrivate
+  category = 0
+  query.value = ''
+  reversed = false
+  $('#sort').innerHTML = '发送时间'+icon('ArrowDown')
+  render()
+}
+function authorize(action){
+  if(unlocked) return action()
+  pin.value = ''
+  $('#error').textContent = ''
+  $('#pinTitle').textContent = setup ? '设置个人 PIN' : '输入 PIN 码'
+  $('#pinTitle + p').textContent = setup ? '首次使用，请为隐私空间设置 PIN' : '解锁隐私空间'
+  $('#verify button').textContent = setup ? '设置并解锁' : '解锁'
+  auth.showModal()
+  $('#verify').onsubmit = async event => {
+    event.preventDefault()
+    $('#verify button').disabled = true
+    const session = await request('/api/session','POST',{pin:pin.value,setup})
+    $('#verify button').disabled = false
+    if(!session) return pin.select()
+    unlocked = true
+    setup = false
+    pin.value = ''
+    auth.close()
+    render()
+    action()
+  }
+}
+function show(title, markup){
+  $('#title').textContent = title
+  $('#panelError').textContent = ''
+  content.innerHTML = markup
+  panel.showModal()
+}
+function compose(item, editing=false){
+  show(editing ? '编辑文本' : item.file ? '上传文件' : '写文本',`
+    ${item.file ? '<p id="filename"></p>' : '<textarea aria-label="文本内容" placeholder="输入或粘贴文本…" autofocus></textarea>'}
+    <div class="options">
+      <label>可见范围<select id="scope"><option value="public">公开空间</option><option value="private">隐私空间</option></select></label>
+      <label>保存期限<select id="duration"><option>${editing && !item.keep ? '保留原到期时间' : '3 天'}</option><option>长期保存</option></select></label>
+    </div>${item.file?'<progress max="1" value="0" aria-label="上传进度"></progress>':''}
+    <button id="send" class="primary wide">${editing ? '保存修改' : '发送'}</button>`)
+  if(item.file) $('#filename').textContent = item.name+' · '+item.size
+  if(!item.file){ $('textarea').value = item.name; $('textarea').focus() }
+  const scope = $('#scope')
+  if(editing && item.private) scope.value = 'private'
+  $('#duration').selectedIndex = item.keep ? 1 : 0
+  const send = $('#send')
+  const save = async privateItem => {
+    const options = {private:privateItem,keep:$('#duration').selectedIndex === 1}
+    send.disabled = true
+    $('#panelError').textContent = ''
+    const saved = item.file ?
+      await request('/api/items?'+new URLSearchParams({...options,filename:item.name}),'POST',item.file,$('progress')) :
+      await request('/api/items'+(editing?'/'+item.id:''),editing?'PATCH':'POST',{...options,name:$('textarea').value})
+    send.disabled = false
+    if(!saved) return
+    panel.close()
+    openSpace(privateItem)
+    notify(editing ? '修改已保存' : '已发送到'+(privateItem ? '隐私空间' : '公开空间'))
+  }
+  send.onclick = () => {
+    if(!item.file && !$('textarea').value.trim()) return $('textarea').focus()
+    if(scope.value === 'private') return authorize(() => save(true))
+    save(false)
+  }
+}
+function manage(item){
+  show('管理内容',`<p class="name" style="margin-bottom:12px"></p>
+    ${item.file ? '' : '<button class="option" id="edit">'+icon('SquarePen')+'编辑文本</button>'}
+    <button class="option" id="save">${icon('Bookmark')}${item.keep ? '取消长期保存，改为保留 3 天' : '长期保存'}</button>
+    <button class="option" id="move">${icon(item.private ? 'Globe' : 'LockKeyhole')}移至${item.private ? '公开' : '隐私'}空间</button>
+    <button class="option danger" id="remove">${icon('Trash2')}删除</button>`)
+  content.querySelector('p').textContent = item.name
+  const change = async fields => {
+    if(!await request('/api/items/'+item.id,fields?'PATCH':'DELETE',fields)) return
+    panel.close()
+    if(fields?.private!==undefined) return openSpace(fields.private)
+    render()
+    notify(fields?'保存期限已更新':'已删除')
+  }
+  if(!item.file) $('#edit').onclick = async () => {
+    const note = await fetchNote(item)
+    if(note) compose(note,true)
+  }
+  $('#save').onclick = () => change({keep:!item.keep})
+  $('#move').onclick = () => authorize(() => change({private:!item.private}))
+  $('#remove').onclick = () => {
+    show('确认删除这条内容？','<p class="name"></p><button class="wide primary" style="background:#db4147">确认删除</button>')
+    content.querySelector('p').textContent = item.name
+    content.querySelector('button').onclick = () => change()
+  }
+}
+function addFile(file){
+  compose({name:file.name,file,size:sizeOf(file.size)})
+}
+$('#pub').onclick = () => openSpace(false)
+$('#priv').onclick = () => authorize(() => openSpace(true))
+$('#access').onclick = async () => {
+  if(!unlocked) return authorize(() => notify('已解锁隐私空间'))
+  if(await request('/api/session','DELETE')){
+    lockView()
+    notify('已锁定')
+  }
+}
+$('#write').onclick = () => compose({name:''})
+$('#upload').onclick = () => $('#picker').click()
+$('#picker').onchange = event => { addFile(event.target.files[0]); event.target.value = '' }
+$('.hero').ondragover = event => { event.preventDefault(); $('.hero').classList.add('drag') }
+$('.hero').ondragleave = () => $('.hero').classList.remove('drag')
+$('.hero').ondrop = event => {
+  event.preventDefault()
+  $('.hero').classList.remove('drag')
+  const file = event.dataTransfer.files[0]
+  if(file) addFile(file)
+}
+document.onpaste = event => {
+  if(auth.open || panel.open || $('#reader').open || event.target === query) return
+  const file = event.clipboardData.files[0], name = event.clipboardData.getData('text/plain')
+  if(file) return addFile(file)
+  if(name) compose({name})
+}
+document.onkeydown = event => {
+  if(event.key === '/' && !$('dialog[open]') && event.target !== query){ event.preventDefault(); query.focus() }
+}
+document.querySelectorAll('.close').forEach(button => button.onclick = () => button.closest('dialog').close())
+filters.forEach((button,i) => button.onclick = () => {category = i; render()})
+let searchTimer
+query.oninput = () => {clearTimeout(searchTimer);searchTimer=setTimeout(()=>render(),180)}
+$('#moreRows').onclick = () => render(true)
+$('#refresh').onclick = () => render()
+$('#sort').onclick = () => { reversed = !reversed; $('#sort').innerHTML = '发送时间'+icon(reversed ? 'ArrowUp' : 'ArrowDown'); render() }
+panel.onclose = () => {upload?.abort();content.replaceChildren()}
+document.onvisibilitychange = () => {if(!document.hidden) render()}
+if(location.protocol==='file:') location.replace('http://127.0.0.1:8787/')
+else render()
+</script>
+</body>
+</html>
